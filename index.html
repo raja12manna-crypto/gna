@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power Position &amp; Procurement Console — MD View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ===================== TOKENS ===================== */
+:root{
+  --bg:#F4F5F7;
+  --surface:#FFFFFF;
+  --surface-2:#FAFBFC;
+  --border:#E3E6EA;
+  --border-soft:#EDEFF2;
+  --ink:#161A23;
+  --ink-soft:#5B6473;
+  --ink-faint:#8A93A3;
+
+  --rail:#11283F;
+  --rail-soft:#1C3C59;
+  --rail-ink:#C9D6E4;
+  --rail-ink-dim:#7E93AA;
+
+  --accent:#0E8C84;
+  --accent-ink:#08534D;
+  --accent-soft:#E3F4F2;
+
+  --red:#B23A23;
+  --red-soft:#FBEAE5;
+  --amber:#A8701F;
+  --amber-soft:#FBF0DD;
+  --green:#256B45;
+  --green-soft:#E5F2EA;
+  --violet:#6E5896;
+
+  --seg-thermal:#11283F;
+  --seg-hydro:#256B45;
+  --seg-bank:#0E8C84;
+  --seg-iex:#A8701F;
+  --seg-rtm:#B23A23;
+  --seg-bilat:#6E5896;
+
+  --radius:10px;
+  --radius-sm:6px;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --display:'Space Grotesk',var(--sans);
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --shadow:0 1px 2px rgba(17,23,33,.04), 0 1px 1px rgba(17,23,33,.03);
+  --shadow-md:0 4px 16px rgba(17,23,33,.08), 0 1px 3px rgba(17,23,33,.06);
+}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important;}}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:var(--display);margin:0;letter-spacing:-0.01em;}
+button{font-family:var(--sans);}
+table{border-collapse:collapse;width:100%;}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+/* ===================== APP SHELL ===================== */
+.app{display:flex;min-height:100vh;}
+
+/* ---- RAIL ---- */
+.rail{
+  width:230px;flex:none;
+  background:linear-gradient(180deg,var(--rail),var(--rail-soft));
+  color:var(--rail-ink);
+  display:flex;flex-direction:column;
+  padding:22px 16px;
+  position:sticky;top:0;height:100vh;overflow:hidden;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 22px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:18px;}
+.brand-mark{width:30px;height:30px;border-radius:7px;background:var(--accent);color:#06281f;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:15px;flex:none;}
+.brand-text .name{font-family:var(--display);font-weight:600;font-size:15px;color:#fff;line-height:1.1;}
+.brand-text .tag{font-size:11px;color:var(--rail-ink-dim);margin-top:2px;}
+
+.nav{display:flex;flex-direction:column;gap:3px;flex:1;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:8px;color:var(--rail-ink-dim);background:transparent;border:none;cursor:pointer;text-align:left;width:100%;font-size:13.5px;font-weight:500;transition:background .15s,color .15s;}
+.nav-item svg{flex:none;opacity:.85;}
+.nav-item:hover{background:rgba(255,255,255,.06);color:var(--rail-ink);}
+.nav-item.active{background:rgba(255,255,255,.1);color:#fff;}
+.nav-item.active svg{opacity:1;}
+.nav-item .nav-sub{display:block;font-size:11px;font-weight:400;color:var(--rail-ink-dim);margin-top:1px;}
+
+/* ---- RAIL FOOTER — profile + hidden Design System link ---- */
+.rail-foot{border-top:1px solid rgba(255,255,255,.08);padding-top:14px;margin-top:10px;}
+.md-chip{display:flex;align-items:center;gap:9px;padding:6px;border-radius:8px;cursor:pointer;transition:background .15s;position:relative;}
+.md-chip:hover{background:rgba(255,255,255,.06);}
+.md-avatar{width:30px;height:30px;border-radius:50%;background:#2E5475;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none;}
+.md-meta .md-name{font-size:13px;color:#fff;font-weight:600;}
+.md-meta .md-role{font-size:11px;color:var(--rail-ink-dim);}
+.md-ds-link{display:block;margin-top:8px;padding:5px 6px;font-size:11px;color:var(--rail-ink-dim);cursor:pointer;background:none;border:none;text-align:left;width:100%;letter-spacing:.02em;transition:color .15s;}
+.md-ds-link:hover{color:var(--rail-ink);}
+
+/* ---- MAIN ---- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;overflow-y:auto;height:100vh;}
+
+/* ---- TOPBAR ---- */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;gap:14px;flex-wrap:wrap;}
+.topbar-left .discom{font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+.topbar-left h1{font-size:18px;margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+.live-pill{display:flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--ink-soft);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(14,140,132,.45);}70%{box-shadow:0 0 0 6px rgba(14,140,132,0);}100%{box-shadow:0 0 0 0 rgba(14,140,132,0);}  }
+
+/* FIX: Time-urgency deadline pill — always visible in topbar on procurement-relevant screens */
+.deadline-pill{
+  display:none;align-items:center;gap:7px;
+  background:#FFF4E5;border:1px solid #F0C874;
+  border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:#7A4F0A;
+}
+.deadline-pill.visible{display:flex;}
+.deadline-dot{width:7px;height:7px;border-radius:50%;background:#E07B1A;animation:pulse-amber 1.5s infinite;}
+@keyframes pulse-amber{0%{box-shadow:0 0 0 0 rgba(224,123,26,.5);}70%{box-shadow:0 0 0 5px rgba(224,123,26,0);}100%{box-shadow:0 0 0 0 rgba(224,123,26,0);}}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;}
+.badge.red{background:var(--red-soft);color:var(--red);}
+.badge.amber{background:var(--amber-soft);color:var(--amber);}
+.badge.green{background:var(--green-soft);color:var(--green);}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+/* ---- VIEWS ---- */
+.view{display:none;padding:24px 28px 60px;}
+.view.active{display:block;animation:fade .2s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:none;}}
+.view-head{margin-bottom:18px;}
+.view-head h2{font-size:20px;}
+.view-head p{margin:4px 0 0;color:var(--ink-soft);font-size:13px;max-width:640px;}
+
+/* ===================== CARDS / GRID ===================== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+.card-pad{padding:18px 20px;}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px;}
+.card-head h3{font-size:14px;font-weight:600;}
+.card-head .hint{font-size:11.5px;color:var(--ink-faint);}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden;box-shadow:var(--shadow);}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);}
+.kpi.is-red::before{background:var(--red);}
+.kpi.is-amber::before{background:var(--amber);}
+.kpi.is-green::before{background:var(--green);}
+.kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);font-weight:600;}
+.kpi .value{font-family:var(--mono);font-size:25px;font-weight:600;margin-top:8px;letter-spacing:-0.01em;}
+.kpi .sub{font-size:12px;color:var(--ink-soft);margin-top:5px;}
+.kpi .sub.red{color:var(--red);}.kpi .sub.amber{color:var(--amber);}.kpi .sub.green{color:var(--green);}
+
+.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start;}
+.grid-2 .stack{display:flex;flex-direction:column;gap:16px;}
+
+/* ===================== CHARTS / BARS ===================== */
+.todbars{display:flex;gap:22px;align-items:flex-end;height:150px;padding:6px 4px 0;}
+.todcol{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;}
+.todbar-area{display:flex;align-items:flex-end;gap:5px;height:118px;width:100%;justify-content:center;}
+.bar{width:16px;border-radius:4px 4px 2px 2px;}
+.bar.demand{background:#C7CCD4;}
+.bar.avail{background:var(--accent);}
+.todcol .blocklabel{font-size:11px;font-weight:600;color:var(--ink-soft);margin-top:9px;}
+.todcol .blocktime{font-size:10px;color:var(--ink-faint);}
+.todcol .gap{font-family:var(--mono);font-size:11.5px;font-weight:600;margin-top:4px;padding:1px 7px;border-radius:999px;}
+.gap.pos{color:var(--green);background:var(--green-soft);}
+.gap.neg{color:var(--red);background:var(--red-soft);}
+.legend-row{display:flex;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-soft);font-size:11.5px;color:var(--ink-soft);}
+.legend-row .sw{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:-1px;}
+
+.donut-wrap{display:flex;gap:18px;align-items:center;}
+.donut{width:118px;height:118px;border-radius:50%;flex:none;position:relative;background:conic-gradient(var(--seg-thermal) 0% 52%,var(--seg-hydro) 52% 70%,var(--seg-bank) 70% 79%,var(--seg-iex) 79% 93%,var(--seg-rtm) 93% 97%,var(--seg-bilat) 97% 100%);}
+.donut::after{content:"";position:absolute;inset:18px;border-radius:50%;background:var(--surface);}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;}
+.donut-center .v{font-family:var(--mono);font-size:15px;font-weight:600;}
+.donut-center .l{font-size:9.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em;}
+.seg-list{flex:1;display:flex;flex-direction:column;gap:7px;font-size:12.5px;}
+.seg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.seg-row .l{display:flex;align-items:center;gap:7px;color:var(--ink-soft);}
+.seg-row .sw{width:9px;height:9px;border-radius:2px;flex:none;}
+.seg-row .v{font-family:var(--mono);font-weight:600;color:var(--ink);}
+.seg-row .p{color:var(--ink-faint);font-family:var(--mono);width:34px;text-align:right;}
+
+.spark{display:block;}
+
+/* FIX: Trend chart now has Y-axis labels and proper scale */
+.chart-wrap{position:relative;width:100%;}
+.chart-yaxis{position:absolute;left:0;top:0;bottom:20px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;}
+.chart-yaxis span{font-family:var(--mono);font-size:9px;color:var(--ink-faint);line-height:1;}
+.chart-svg-area{padding-left:34px;}
+
+/* ===================== BUTTONS ===================== */
+.cta-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(135deg,#FBEAE5,#FBF0DD);border:1px solid #F0D2C4;border-radius:var(--radius);padding:15px 20px;margin-top:16px;}
+.cta-banner .txt{font-size:13.5px;color:#7A3A22;max-width:500px;}
+.cta-banner .txt b{color:var(--red);}
+.btn{border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:transform .08s,box-shadow .15s;}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:var(--rail);color:#fff;}
+.btn-primary:hover{background:#0C2236;}
+.btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--surface-2);}
+.btn-danger-ghost{background:transparent;color:var(--red);border:1px solid #E6C3B8;}
+.btn-danger-ghost:hover{background:var(--red-soft);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-accent{background:var(--accent);color:#fff;}
+.btn-accent:hover{background:var(--accent-ink);}
+.link-btn{background:none;border:none;color:var(--accent-ink);font-weight:600;font-size:12px;cursor:pointer;padding:2px 0;white-space:nowrap;text-decoration:underline;text-decoration-color:#bcdfdb;}
+
+/* ===================== RISKS LIST ===================== */
+.risklist{display:flex;flex-direction:column;gap:0;}
+.riskitem{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-soft);}
+.riskitem:last-child{border-bottom:none;}
+.riskdot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex:none;}
+.riskitem .txt{font-size:12.8px;color:var(--ink);flex:1;}
+.riskitem .txt span{display:block;color:var(--ink-faint);font-size:11.3px;margin-top:1px;}
+
+/* ===================== TABLES ===================== */
+.data-table{font-size:13px;}
+.data-table thead th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);font-weight:600;padding:0 14px 9px;border-bottom:1px solid var(--border);}
+.data-table thead th.num{text-align:right;}
+.data-table tbody td{padding:11px 14px;border-bottom:1px solid var(--border-soft);vertical-align:middle;}
+.data-table tbody tr:last-child td{border-bottom:none;}
+.data-table td.num{text-align:right;font-family:var(--mono);}
+.src-name{font-weight:600;}
+.src-note{display:block;font-size:11px;color:var(--ink-faint);margin-top:1px;font-weight:400;}
+.risk-chip{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;}
+.risk-chip.low{background:var(--green-soft);color:var(--green);}
+.risk-chip.med{background:var(--amber-soft);color:var(--amber);}
+.risk-chip.high{background:var(--red-soft);color:var(--red);}
+
+/* ===================== PERFORMANCE VIEW ===================== */
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.filter-bar select{font-family:var(--sans);font-size:12.5px;color:var(--ink-soft);border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:8px 12px;}
+.trendchart{width:100%;height:170px;}
+.lesson-row{background:var(--amber-soft);}
+.lesson-note{font-size:11.3px;color:var(--amber);display:block;margin-top:3px;}
+.src-perf{display:flex;flex-direction:column;gap:14px;margin-top:6px;}
+.src-perf-row .top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;}
+.src-perf-row .top .name{font-weight:600;color:var(--ink);}
+.src-perf-row .top .vals{font-family:var(--mono);color:var(--ink-soft);}
+.src-perf-track{height:7px;background:var(--border-soft);border-radius:999px;overflow:hidden;position:relative;}
+.src-perf-fill{height:100%;border-radius:999px;}
+.src-perf-flag{font-size:11px;color:var(--amber);margin-top:5px;}
+.view-details-btn{background:none;border:none;color:var(--accent-ink);font-weight:600;font-size:12px;cursor:pointer;padding:2px 0;text-decoration:underline;text-decoration-color:#bcdfdb;white-space:nowrap;}
+
+/* ===================== PROCUREMENT VIEW — FIXED ===================== */
+
+/* FIX: Time urgency banner at top of procurement screen */
+.urgency-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  background:#FFFBF0;border:1.5px solid #E8C84A;border-radius:var(--radius);
+  padding:12px 18px;margin-bottom:16px;
+}
+.urgency-banner .ub-left{display:flex;align-items:center;gap:10px;}
+.urgency-icon{width:32px;height:32px;border-radius:50%;background:#FEF3C7;border:1.5px solid #E8C84A;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none;}
+.urgency-banner .ub-title{font-size:13px;font-weight:700;color:#7A4F0A;}
+.urgency-banner .ub-sub{font-size:12px;color:#A06010;margin-top:1px;}
+.ub-countdown{font-family:var(--mono);font-size:20px;font-weight:700;color:#B23A23;letter-spacing:-0.02em;white-space:nowrap;}
+.ub-countdown span{font-size:11px;font-weight:500;color:var(--ink-faint);margin-left:3px;}
+
+/* Context bar */
+.ctx-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;margin-bottom:16px;box-shadow:var(--shadow);}
+.ctx-bar .l{font-size:13px;color:var(--ink-soft);}
+.ctx-bar .l b{color:var(--ink);font-weight:600;}
+.ctx-bar .gapval{font-family:var(--mono);color:var(--red);font-weight:700;}
+.ctx-bar .meta{font-size:11.5px;color:var(--ink-faint);margin-top:2px;}
+
+/* FIX: Exposure summary KPI row in context bar */
+.exposure-row{display:flex;gap:20px;flex-wrap:wrap;padding-top:12px;margin-top:12px;border-top:1px solid var(--border-soft);}
+.exp-item{font-size:12px;color:var(--ink-soft);}
+.exp-item b{display:block;font-family:var(--mono);font-size:15px;font-weight:700;color:var(--ink);margin-top:2px;}
+.exp-item b.red{color:var(--red);}
+.exp-item b.amber{color:var(--amber);}
+.exp-item b.green{color:var(--green);}
+
+/* FIX: Procurement flow — default is minimal (strategy cards + approve).
+         Details panel is collapsed behind a toggle. */
+.proc-default{display:flex;flex-direction:column;gap:16px;}
+
+/* Strategy cards — the primary decision surface */
+.strategy-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.s-card{
+  border:2px solid var(--border);border-radius:var(--radius);
+  padding:18px 20px;cursor:pointer;position:relative;
+  transition:border-color .15s,box-shadow .15s;
+  background:var(--surface);
+}
+.s-card:hover{border-color:#CDEAE6;box-shadow:0 0 0 3px rgba(14,140,132,.06);}
+.s-card.selected{border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,140,132,.1);}
+.s-card .recommended-badge{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:var(--accent);color:#fff;padding:2px 8px;border-radius:999px;margin-bottom:10px;}
+.s-card-title{font-family:var(--display);font-size:16px;font-weight:700;margin-bottom:4px;color:var(--ink);}
+.s-card-sub{font-size:12px;color:var(--ink-soft);margin-bottom:14px;min-height:32px;}
+.s-card-metrics{display:flex;flex-direction:column;gap:7px;padding:12px 0;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);margin-bottom:12px;}
+.s-metric{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;}
+.s-metric .ml{color:var(--ink-soft);}
+.s-metric .mv{font-family:var(--mono);font-weight:700;color:var(--ink);}
+.s-metric .mv.green{color:var(--green);}
+.s-metric .mv.amber{color:var(--amber);}
+.s-metric .mv.red{color:var(--red);}
+.s-card-select{width:100%;padding:9px;border-radius:7px;font-size:13px;font-weight:600;border:1.5px solid var(--border);background:transparent;color:var(--ink-soft);cursor:pointer;transition:all .12s;}
+.s-card.selected .s-card-select{background:var(--accent);color:#fff;border-color:var(--accent);}
+.s-card .s-check{display:none;position:absolute;top:14px;right:14px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;}
+.s-card.selected .s-check{display:flex;}
+
+/* Quick approve panel */
+.quick-approve-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+.qa-summary{display:flex;gap:24px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);margin:14px 0;}
+.qa-item{font-size:12px;color:var(--ink-soft);}
+.qa-item b{display:block;font-family:var(--mono);font-size:17px;font-weight:700;color:var(--ink);margin-top:3px;}
+.qa-rationale{font-size:12.5px;color:var(--accent-ink);background:var(--accent-soft);border:1px solid #CDEAE6;border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:14px;}
+.qa-rationale strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;}
+.approve-row{display:flex;gap:10px;flex-wrap:wrap;}
+.coverage-bar-wrap{margin-bottom:14px;}
+.coverage-bar-wrap .cb-label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);margin-bottom:5px;}
+.coverage-bar-wrap .cb-label b{font-family:var(--mono);color:var(--ink);}
+.coverage-track{height:8px;border-radius:999px;background:var(--border-soft);overflow:hidden;}
+.coverage-fill{height:100%;border-radius:999px;transition:width .3s ease,background .3s ease;}
+
+/* Show/hide details panel */
+.details-toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.details-toggle-btn{background:none;border:none;color:var(--accent-ink);font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 0;}
+.details-toggle-btn svg{transition:transform .2s;}
+.details-toggle-btn.open svg{transform:rotate(180deg);}
+.details-divider{flex:1;height:1px;background:var(--border-soft);}
+
+/* Details panel — collapsed by default */
+.proc-details{display:none;}
+.proc-details.open{display:flex;flex-direction:column;gap:16px;animation:fade .2s ease;}
+
+/* Scenario comparison inside details */
+.comparison-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:stretch;}
+.comparison-col{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+.comparison-col.highlighted{border-color:var(--accent);background:var(--accent-soft);}
+.comparison-vs{display:flex;align-items:center;justify-content:center;padding:0 14px;font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink-faint);}
+.comp-title{font-size:13px;font-weight:700;margin-bottom:14px;color:var(--ink);}
+.comp-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:12.5px;}
+.comp-row:last-child{border-bottom:none;}
+.comp-row .cl{color:var(--ink-soft);}
+.comp-row .cv{font-family:var(--mono);font-weight:600;color:var(--ink);}
+.comp-row .cv.green{color:var(--green);}.comp-row .cv.red{color:var(--red);}.comp-row .cv.amber{color:var(--amber);}
+
+/* Custom mix builder inside details */
+.custom-mix-table input[type=number],.custom-mix-table input[type=text]{font-family:var(--mono);font-size:12.5px;border:1px solid var(--border);border-radius:6px;padding:5px 8px;width:100%;background:var(--surface-2);color:var(--ink);}
+.custom-mix-table input:focus{outline:2px solid var(--accent);outline-offset:0;}
+.custom-mix-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding:14px 16px;background:var(--surface-2);border:1px solid var(--border-soft);border-radius:var(--radius-sm);}
+.cs-item{font-size:12px;color:var(--ink-soft);}
+.cs-item .cs-val{font-family:var(--mono);font-size:16px;font-weight:600;color:var(--ink);display:block;margin-top:3px;}
+.add-source-btn{background:none;border:1px dashed var(--border);border-radius:7px;padding:8px 14px;font-size:12.5px;color:var(--ink-faint);cursor:pointer;width:100%;text-align:center;margin-top:4px;}
+.add-source-btn:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft);}
+
+/* Sourcing table inside details */
+.rec-layout{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start;}
+.totals-row{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 0;margin-top:4px;flex-wrap:wrap;gap:10px;}
+.totals-row .t-item{font-size:12px;color:var(--ink-soft);}
+.totals-row .t-item b{display:block;font-family:var(--mono);font-size:16px;color:var(--ink);margin-top:2px;}
+.rationale-box{background:var(--accent-soft);border:1px solid #CDEAE6;border-radius:var(--radius-sm);padding:13px 15px;font-size:12.6px;color:var(--accent-ink);margin-top:14px;}
+.rationale-box b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
+.delta-chip{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:11.5px;background:#fff;border:1px solid #CDEAE6;padding:3px 9px;border-radius:999px;}
+.queue-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-soft);font-size:12.5px;}
+.queue-item:last-child{border-bottom:none;}
+.queue-item .l b{display:block;font-size:13px;color:var(--ink);}
+.queue-item .l span{color:var(--ink-faint);font-size:11.5px;}
+.pill-status{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--border);}
+
+/* ===================== APPROVAL TIMELINE ===================== */
+.approval-timeline{display:none;margin-top:16px;background:var(--surface);border:1px solid #C7E3D4;border-radius:var(--radius);overflow:hidden;}
+.approval-timeline.show{display:block;animation:fade .3s ease;}
+.approval-timeline-head{background:var(--green-soft);border-bottom:1px solid #C7E3D4;padding:14px 20px;display:flex;align-items:center;gap:10px;}
+.approval-timeline-head h3{font-size:14px;font-weight:700;color:var(--green);margin:0;}
+.check-icon{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;}
+.timeline-body{padding:18px 20px;}
+.timeline-steps{display:flex;flex-direction:column;}
+.timeline-step{display:flex;gap:16px;position:relative;}
+.timeline-step:not(:last-child)::before{content:"";position:absolute;left:11px;top:28px;bottom:-4px;width:2px;background:var(--border-soft);}
+.ts-dot{width:24px;height:24px;border-radius:50%;flex:none;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.ts-dot.done{background:var(--green);color:#fff;}
+.ts-dot.active{background:var(--accent);color:#fff;}
+.ts-content{padding-bottom:18px;}
+.ts-content .ts-title{font-size:13px;font-weight:600;color:var(--ink);}
+.ts-content .ts-desc{font-size:12px;color:var(--ink-soft);margin-top:3px;}
+.ts-content .ts-time{font-size:11px;font-family:var(--mono);color:var(--ink-faint);margin-top:4px;}
+
+/* ===================== PERFORMANCE LEARNINGS ===================== */
+.learnings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;}
+.learning-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);}
+.learning-card .lc-icon{font-size:18px;margin-bottom:8px;}
+.learning-card .lc-title{font-size:13px;font-weight:700;margin-bottom:10px;}
+.learning-card .lc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.learning-card .lc-list li{font-size:12.5px;color:var(--ink-soft);padding-left:16px;position:relative;}
+.learning-card .lc-list li::before{content:"→";position:absolute;left:0;color:var(--ink-faint);font-size:11px;top:1px;}
+.learning-card.lc-green{border-top:3px solid var(--green);}
+.learning-card.lc-red{border-top:3px solid var(--red);}
+.learning-card.lc-accent{border-top:3px solid var(--accent);}
+
+/* ===================== FORWARD OUTLOOK (FIX: new section on Performance) ===================== */
+.outlook-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.outlook-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.outlook-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;}
+.outlook-card.oc-red::before{background:var(--red);}
+.outlook-card.oc-amber::before{background:var(--amber);}
+.outlook-card.oc-green::before{background:var(--green);}
+.oc-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);font-weight:600;}
+.oc-value{font-family:var(--mono);font-size:21px;font-weight:700;margin-top:7px;color:var(--ink);}
+.oc-sub{font-size:12px;color:var(--ink-soft);margin-top:4px;}
+.oc-sub.red{color:var(--red);}
+.oc-sub.amber{color:var(--amber);}
+.oc-sub.green{color:var(--green);}
+
+/* FIX: Morning gap action banner (second gap now addressed) */
+.gap-action-row{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.gap-action-item{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;}
+.gap-action-item.urgent{background:var(--red-soft);border-color:#E6C3B8;}
+.gap-action-item.moderate{background:var(--amber-soft);border-color:#E8D5A0;}
+.ga-left{display:flex;align-items:center;gap:10px;}
+.ga-dot{width:8px;height:8px;border-radius:50%;flex:none;}
+.ga-dot.red{background:var(--red);}
+.ga-dot.amber{background:var(--amber);}
+.ga-info b{display:block;font-size:13px;font-weight:600;color:var(--ink);}
+.ga-info span{font-size:11.5px;color:var(--ink-soft);}
+
+/* ===================== RECOMMENDATION DRAWER ===================== */
+.drawer-trigger{position:fixed;bottom:28px;right:28px;z-index:20;background:var(--rail);color:#fff;border:none;border-radius:999px;padding:12px 20px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(17,40,63,.28);display:none;align-items:center;gap:8px;transition:transform .1s,box-shadow .15s;}
+.drawer-trigger:hover{background:#0C2236;transform:translateY(-1px);}
+.drawer-trigger.visible{display:flex;}
+.drawer-overlay{display:none;position:fixed;inset:0;background:rgba(17,26,35,.35);z-index:30;backdrop-filter:blur(2px);}
+.drawer-overlay.open{display:block;animation:fadeOverlay .2s ease;}
+@keyframes fadeOverlay{from{opacity:0;}to{opacity:1;}}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:340px;z-index:40;background:var(--surface);box-shadow:-4px 0 32px rgba(17,23,33,.14);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;}
+.drawer.open{transform:translateX(0);}
+.drawer-head{background:linear-gradient(135deg,var(--rail),var(--rail-soft));padding:20px 20px 18px;display:flex;align-items:flex-start;justify-content:space-between;}
+.drawer-head h3{font-size:15px;font-weight:600;color:#fff;margin:0;}
+.drawer-head p{font-size:12px;color:var(--rail-ink-dim);margin:4px 0 0;}
+.drawer-close{background:none;border:none;color:var(--rail-ink-dim);cursor:pointer;padding:2px;font-size:18px;line-height:1;}
+.drawer-close:hover{color:#fff;}
+.drawer-body{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px;}
+.drawer-option{border:2px solid var(--border);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:border-color .12s;}
+.drawer-option:hover{border-color:var(--accent-soft);}
+.drawer-option.active{border-color:var(--accent);background:var(--accent-soft);}
+.drawer-option .do-title{font-size:13.5px;font-weight:700;margin-bottom:8px;color:var(--ink);}
+.do-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
+.do-row .dl{color:var(--ink-soft);}
+.do-row .dv{font-family:var(--mono);font-weight:600;color:var(--ink);}
+.drawer-foot{padding:16px 20px;border-top:1px solid var(--border);background:var(--surface-2);}
+.drawer-foot .btn{width:100%;justify-content:center;}
+
+/* ===================== DESIGN SYSTEM (hidden view) ===================== */
+.ds-section{margin-bottom:36px;}
+.ds-section-title{font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:10px;}
+.ds-section-title .ds-num{width:24px;height:24px;border-radius:6px;background:var(--rail);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;}
+.ds-principles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.ds-principle{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border-top:3px solid var(--accent);}
+.ds-principle .p-icon{font-size:20px;margin-bottom:8px;}
+.ds-principle .p-title{font-size:13.5px;font-weight:700;margin-bottom:6px;}
+.ds-principle .p-desc{font-size:12.5px;color:var(--ink-soft);line-height:1.5;}
+.color-grid{display:flex;flex-wrap:wrap;gap:10px;}
+.color-swatch{width:90px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;box-shadow:var(--shadow);}
+.swatch-box{height:48px;}
+.swatch-info{padding:7px 9px;}
+.swatch-info .sw-name{font-size:10.5px;font-weight:600;color:var(--ink);}
+.swatch-info .sw-hex{font-family:var(--mono);font-size:9.5px;color:var(--ink-faint);}
+.ds-type-row{padding:12px 0;border-bottom:1px solid var(--border-soft);display:flex;align-items:baseline;justify-content:space-between;gap:16px;}
+.ds-type-row:last-child{border-bottom:none;}
+.dt-meta{font-size:11px;color:var(--ink-faint);font-family:var(--mono);white-space:nowrap;text-align:right;}
+.spacing-grid{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;}
+.sp-item{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.sp-block{background:var(--accent-soft);border:1px solid #CDEAE6;border-radius:3px;width:24px;}
+.sp-label{font-size:11px;font-family:var(--mono);color:var(--ink-soft);}
+.ds-comp-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-soft);}
+.ds-comp-row:last-child{border-bottom:none;}
+.ds-comp-label{font-size:11px;color:var(--ink-faint);width:120px;flex:none;font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.ds-chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.ds-grid-demo{display:grid;gap:10px;margin-top:8px;}
+.ds-grid-cell{background:var(--accent-soft);border:1px solid #CDEAE6;border-radius:6px;padding:10px;font-size:12px;font-family:var(--mono);color:var(--accent-ink);text-align:center;}
+.resp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.resp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+.resp-card .rc-device{font-size:22px;margin-bottom:6px;}
+.resp-card .rc-name{font-size:14px;font-weight:700;margin-bottom:4px;}
+.resp-card .rc-role{font-size:11.5px;color:var(--accent-ink);font-weight:600;margin-bottom:10px;background:var(--accent-soft);display:inline-block;padding:2px 8px;border-radius:999px;}
+.resp-card .rc-items{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;}
+.resp-card .rc-items li{font-size:12.5px;color:var(--ink-soft);padding-left:14px;position:relative;}
+.resp-card .rc-items li::before{content:"·";position:absolute;left:4px;color:var(--ink-faint);}
+
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:1080px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .grid-2{grid-template-columns:1fr;}
+  .rec-layout{grid-template-columns:1fr;}
+  .strategy-cards{grid-template-columns:1fr;}
+  .learnings-grid{grid-template-columns:1fr;}
+  .outlook-grid{grid-template-columns:repeat(2,1fr);}
+  .comparison-grid{grid-template-columns:1fr;gap:10px;}
+  .comparison-vs{padding:4px 0;justify-content:center;}
+  .custom-mix-summary{grid-template-columns:1fr;}
+  .ds-principles{grid-template-columns:1fr;}
+  .resp-grid{grid-template-columns:1fr;}
+  .ds-chart-grid{grid-template-columns:1fr;}
+}
+@media(max-width:720px){
+  .rail{display:none;}
+  .topbar{padding:12px 16px;}
+  .view{padding:16px 14px 40px;}
+  .drawer{width:100%;}
+  .drawer-trigger{right:16px;bottom:16px;}
+  .outlook-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ===================== RAIL ===================== -->
+<aside class="rail">
+  <div class="brand">
+    <div class="brand-mark">⚡</div>
+    <div class="brand-text">
+      <div class="name">VOLTBOARD</div>
+      <div class="tag">MD Procurement Console</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-item active" data-view="pulse">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2 8 4-16 2 8h6"/></svg>
+      <span>Daily Pulse<span class="nav-sub">Position &amp; portfolio</span></span>
+    </button>
+    <button class="nav-item" data-view="procurement">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h11v11"/><path d="M7 18 18 7"/></svg>
+      <span>Procurement<span class="nav-sub">Plan &amp; approve</span></span>
+    </button>
+    <button class="nav-item" data-view="performance">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="4" height="9"/><rect x="10" y="6" width="4" height="14"/><rect x="17" y="3" width="4" height="17"/></svg>
+      <span>Performance<span class="nav-sub">Past decisions</span></span>
+    </button>
+  </nav>
+
+  <!-- FIX: Design System moved out of nav, lives as a subtle link in the profile footer -->
+  <div class="rail-foot">
+    <div class="md-chip">
+      <div class="md-avatar">AM</div>
+      <div class="md-meta">
+        <div class="md-name">Anjali Mehra</div>
+        <div class="md-role">Managing Director</div>
+      </div>
+    </div>
+    <button class="md-ds-link" onclick="goTo('design-system')">
+      ⚙ Design System &amp; UI Tokens
+    </button>
+  </div>
+</aside>
+
+<!-- ===================== MAIN ===================== -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="discom">Suryanagar Vidyut Vitran Nigam · SVVN</div>
+      <h1 id="topbarTitle">Daily Pulse</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="live-pill">
+        <span class="live-dot"></span>
+        <span id="clockText">—</span> · updated <span id="agoText">just now</span>
+      </div>
+      <!-- FIX: Time-urgency deadline always visible in topbar — both IEX window and block deadline -->
+      <div class="deadline-pill" id="deadlinePill">
+        <span class="deadline-dot"></span>
+        IEX closes <span id="deadlineTime" style="margin:0 3px;">—</span> · <span id="deadlineCountdown" style="font-weight:700;">—</span>
+      </div>
+      <span class="badge red"><span class="dot"></span> Short 1.1 MU · Evening Peak</span>
+    </div>
+  </header>
+
+  <!-- ===================== VIEW 1: DAILY PULSE ===================== -->
+  <section class="view active" id="view-pulse">
+    <div class="view-head">
+      <h2>Today's power position</h2>
+      <p>Where you stand right now, what's driving cost, and what needs a decision today.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Peak demand today</div>
+        <div class="value">1,142 <span style="font-size:13px;color:var(--ink-faint);">MW</span></div>
+        <div class="sub">Forecast 1,180 MW · 96.8% of forecast</div>
+      </div>
+      <div class="kpi is-red">
+        <div class="label">Power position</div>
+        <div class="value">−1.1 <span style="font-size:13px;color:var(--ink-faint);">MU</span></div>
+        <div class="sub red">Evening Peak (18:00–22:00) · action needed</div>
+      </div>
+      <div class="kpi is-amber">
+        <div class="label">Avg. cost of power</div>
+        <div class="value">₹4.12<span style="font-size:13px;color:var(--ink-faint);">/unit</span></div>
+        <div class="sub amber">+4.3% vs budget (₹3.95)</div>
+      </div>
+      <div class="kpi is-green">
+        <div class="label">Contracted vs spot</div>
+        <div class="value">79<span style="font-size:13px;color:var(--ink-faint);">% / 21%</span></div>
+        <div class="sub green">Within target band (≥75% contracted)</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="stack">
+        <div class="card card-pad">
+          <div class="card-head">
+            <h3>Demand vs. available supply, by time block</h3>
+            <span class="hint">Today · MU per block</span>
+          </div>
+          <div class="todbars">
+            <div class="todcol">
+              <div class="todbar-area">
+                <div class="bar demand" style="height:61%"></div>
+                <div class="bar avail" style="height:64%"></div>
+              </div>
+              <div class="blocklabel">Off-Peak</div>
+              <div class="blocktime">22:00–06:00</div>
+              <div class="gap pos">+0.4</div>
+            </div>
+            <div class="todcol">
+              <div class="todbar-area">
+                <div class="bar demand" style="height:44%"></div>
+                <div class="bar avail" style="height:41%"></div>
+              </div>
+              <div class="blocklabel">Morning</div>
+              <div class="blocktime">06:00–10:00</div>
+              <div class="gap neg">−0.5</div>
+            </div>
+            <div class="todcol">
+              <div class="todbar-area">
+                <div class="bar demand" style="height:90%"></div>
+                <div class="bar avail" style="height:93%"></div>
+              </div>
+              <div class="blocklabel">Day / Solar</div>
+              <div class="blocktime">10:00–18:00</div>
+              <div class="gap pos">+0.5</div>
+            </div>
+            <div class="todcol">
+              <div class="todbar-area">
+                <div class="bar demand" style="height:70%"></div>
+                <div class="bar avail" style="height:63%"></div>
+              </div>
+              <div class="blocklabel">Evening Peak</div>
+              <div class="blocktime">18:00–22:00</div>
+              <div class="gap neg">−1.1</div>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span><span class="sw" style="background:#C7CCD4;"></span>Demand</span>
+            <span><span class="sw" style="background:var(--accent);"></span>Available supply</span>
+          </div>
+
+          <!-- FIX: Two gaps now shown — Morning and Evening both get action paths -->
+          <div class="gap-action-row">
+            <div class="gap-action-item urgent">
+              <div class="ga-left">
+                <div class="ga-dot red"></div>
+                <div class="ga-info">
+                  <b>Evening Peak — 1.1 MU short · IEX window closes in <span id="pulseCountdown">—</span></b>
+                  <span>18:00–22:00 · Sourcing mix ready for approval</span>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="goTo('procurement')">
+                Review &amp; approve
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="gap-action-item moderate">
+              <div class="ga-left">
+                <div class="ga-dot amber"></div>
+                <div class="ga-info">
+                  <b>Morning block — 0.5 MU short · lower urgency</b>
+                  <span>06:00–10:00 · Banking + IEX adequate · review by 22:00 tonight</span>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm">View morning gap</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head">
+            <h3>Market &amp; risk snapshot</h3>
+            <span class="hint">Refreshes hourly</span>
+          </div>
+          <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+            <div style="flex:none;">
+              <div style="font-size:11.5px;color:var(--ink-faint);margin-bottom:6px;">IEX day-ahead, ₹/unit — last 7 days</div>
+              <svg class="spark" width="200" height="56" viewBox="0 0 200 56">
+                <polyline points="0,40 32,32 64,24 96,30 128,16 160,8 192,12" fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="192" cy="12" r="3" fill="var(--amber)"/>
+              </svg>
+              <div style="font-size:11px;color:var(--ink-faint);margin-top:4px;">Tomorrow band: <span class="num" style="color:var(--ink-soft);">₹4.50–5.10</span></div>
+            </div>
+            <div style="flex:1;min-width:220px;">
+              <div class="risklist">
+                <div class="riskitem">
+                  <span class="riskdot" style="background:var(--amber);"></span>
+                  <span class="txt">Thermal PPA (Genco A) expires in 11 days<span>Renewal decision pending</span></span>
+                  <button class="link-btn" onclick="goTo('procurement')">View</button>
+                </div>
+                <div class="riskitem">
+                  <span class="riskdot" style="background:var(--amber);"></span>
+                  <span class="txt">RE generation 12% below forecast<span>Low wind in coastal cluster</span></span>
+                  <button class="link-btn" onclick="goTo('procurement')">View</button>
+                </div>
+                <div class="riskitem">
+                  <span class="riskdot" style="background:var(--red);"></span>
+                  <span class="txt">Evening price spike likely after 19:00<span>Regional demand surge expected</span></span>
+                  <button class="link-btn" onclick="goTo('procurement')">View</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="card-head">
+          <h3>Today's supply portfolio</h3>
+          <span class="hint">By source</span>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut">
+            <div class="donut-center">
+              <div class="v">₹4.12</div>
+              <div class="l">blended</div>
+            </div>
+          </div>
+          <div class="seg-list">
+            <div class="seg-row"><span class="l"><span class="sw" style="background:var(--seg-thermal);"></span>Long-term · Thermal</span><span class="v">₹3.95</span><span class="p">52%</span></div>
+            <div class="seg-row"><span class="l"><span class="sw" style="background:var(--seg-hydro);"></span>Long-term · Hydro/RE</span><span class="v">₹3.40</span><span class="p">18%</span></div>
+            <div class="seg-row"><span class="l"><span class="sw" style="background:var(--seg-bank);"></span>Banking</span><span class="v">₹3.20</span><span class="p">9%</span></div>
+            <div class="seg-row"><span class="l"><span class="sw" style="background:var(--seg-iex);"></span>Day-ahead exchange</span><span class="v">₹4.70</span><span class="p">14%</span></div>
+            <div class="seg-row"><span class="l"><span class="sw" style="background:var(--seg-rtm);"></span>Real-time market</span><span class="v">₹6.10</span><span class="p">4%</span></div>
+            <div class="seg-row"><span class="l"><span class="sw" style="background:var(--seg-bilat);"></span>Bilateral</span><span class="v">₹4.35</span><span class="p">3%</span></div>
+          </div>
+        </div>
+        <div style="font-size:11.3px;color:var(--ink-faint);margin-top:12px;border-top:1px solid var(--border-soft);padding-top:10px;">
+          Color runs cool → warm with cost &amp; market exposure. Navy/green/teal = contracted or capped. Amber/red/violet = price or counterparty risk.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VIEW 2: PROCUREMENT ===================== -->
+  <section class="view" id="view-procurement">
+    <div class="view-head">
+      <h2>Procurement planning &amp; approval</h2>
+      <p>Select a strategy, then approve. Use "Show details" only if you want to dig deeper.</p>
+    </div>
+
+    <!-- FIX: Urgency banner at top of procurement screen with live countdown -->
+    <div class="urgency-banner">
+      <div class="ub-left">
+        <div class="urgency-icon">⏱</div>
+        <div>
+          <div class="ub-title">IEX day-ahead window closes at 15:00 today</div>
+          <div class="ub-sub">After this, only real-time market is available — at significantly higher cost</div>
+        </div>
+      </div>
+      <div class="ub-countdown"><span id="procCountdown">—</span><span>remaining</span></div>
+    </div>
+
+    <!-- Context bar with FIX: financial exposure summary -->
+    <div class="ctx-bar">
+      <div style="flex:1;">
+        <div class="l">Recommendation for <b>Evening Peak · Tomorrow, 18:00–22:00</b> — gap <span class="gapval">1.1 MU short</span></div>
+        <div class="meta">Generated today 17:45 · refreshes hourly · based on latest demand forecast &amp; exchange prices</div>
+        <!-- FIX: Total financial exposure now visible at glance on the context bar -->
+        <div class="exposure-row">
+          <div class="exp-item">Total pending procurement exposure<b class="red">₹1.42 Cr</b></div>
+          <div class="exp-item">Evening Peak (this decision)<b class="amber">₹49–51 L</b></div>
+          <div class="exp-item">Off-Peak (tomorrow)<b>₹8–10 L</b></div>
+          <div class="exp-item">Day+2 (pending forecast)<b style="color:var(--ink-faint);">TBD</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FIX: Procurement flow — default view is just strategy cards + quick approve -->
+    <div class="proc-default">
+
+      <!-- RECOMMENDATION CARDS -->
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:10px;">Step 1 — Choose a strategy</div>
+        <div class="strategy-cards" id="strategyCards">
+
+          <!-- Cost Optimized -->
+          <div class="s-card selected" data-card="cost" onclick="selectStrategy('cost')">
+            <div class="s-check">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>
+            </div>
+            <div class="recommended-badge">⭐ Recommended</div>
+            <div class="s-card-title">Cost Optimized</div>
+            <div class="s-card-sub">Least-cost merit order. Includes RTM only to fill the residual gap capped sources can't cover.</div>
+            <div class="s-card-metrics">
+              <div class="s-metric"><span class="ml">Estimated cost</span><span class="mv">₹49.3 L</span></div>
+              <div class="s-metric"><span class="ml">Blended rate</span><span class="mv">₹4.49 / unit</span></div>
+              <div class="s-metric"><span class="ml">Coverage</span><span class="mv green">100%</span></div>
+              <div class="s-metric"><span class="ml">Risk level</span><span class="mv amber">Medium · RTM exposure</span></div>
+            </div>
+            <button class="s-card-select" onclick="selectStrategy('cost');event.stopPropagation()">Selected</button>
+          </div>
+
+          <!-- Conservative -->
+          <div class="s-card" data-card="risk" onclick="selectStrategy('risk')">
+            <div class="s-check">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>
+            </div>
+            <div class="s-card-title">Conservative</div>
+            <div class="s-card-sub">Price-locked bilateral replaces RTM. Zero market exposure. Costs ₹1.7 L more but removes all volatility risk.</div>
+            <div class="s-card-metrics">
+              <div class="s-metric"><span class="ml">Estimated cost</span><span class="mv">₹51.0 L</span></div>
+              <div class="s-metric"><span class="ml">Blended rate</span><span class="mv">₹4.64 / unit</span></div>
+              <div class="s-metric"><span class="ml">Coverage</span><span class="mv green">100%</span></div>
+              <div class="s-metric"><span class="ml">Risk level</span><span class="mv green">Low · fully price-locked</span></div>
+            </div>
+            <button class="s-card-select" onclick="selectStrategy('risk');event.stopPropagation()">Select</button>
+          </div>
+
+          <!-- Custom Mix -->
+          <div class="s-card" data-card="custom" onclick="selectStrategy('custom')">
+            <div class="s-check">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>
+            </div>
+            <div class="s-card-title">Custom Mix</div>
+            <div class="s-card-sub">Build your own sourcing mix. Expand "Show details" below to access the Custom Mix Builder.</div>
+            <div class="s-card-metrics">
+              <div class="s-metric"><span class="ml">Estimated cost</span><span class="mv" style="color:var(--ink-faint);">Define below</span></div>
+              <div class="s-metric"><span class="ml">Blended rate</span><span class="mv" style="color:var(--ink-faint);">—</span></div>
+              <div class="s-metric"><span class="ml">Coverage</span><span class="mv" style="color:var(--ink-faint);">—</span></div>
+              <div class="s-metric"><span class="ml">Risk level</span><span class="mv" style="color:var(--ink-faint);">User-defined</span></div>
+            </div>
+            <button class="s-card-select" onclick="selectStrategy('custom');event.stopPropagation()">Select &amp; build</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- QUICK APPROVE CARD — the core action panel -->
+      <div class="quick-approve-card">
+        <div class="card-head" style="margin-bottom:10px;">
+          <h3>Step 2 — Review &amp; approve</h3>
+          <span class="hint" id="qaHint">Cost Optimized · 3 sources</span>
+        </div>
+
+        <div class="qa-summary">
+          <div class="qa-item">Selected quantity<b id="qaTotQty">1.1 MU</b></div>
+          <div class="qa-item">Blended price<b id="qaTotPrice">₹4.49/unit</b></div>
+          <div class="qa-item">Estimated cost<b id="qaTotCost">₹49.3 L</b></div>
+          <div class="qa-item">Risk<b id="qaRisk" style="color:var(--amber);">Medium</b></div>
+        </div>
+
+        <div class="coverage-bar-wrap">
+          <div class="cb-label"><span>Gap coverage</span><b id="covLabel">1.1 / 1.1 MU (100%)</b></div>
+          <div class="coverage-track"><div class="coverage-fill" id="covFill" style="width:100%;background:var(--green);"></div></div>
+        </div>
+
+        <div class="qa-rationale" id="qaRationale">
+          <strong>Why this mix</strong>
+          Follows least-cost merit order across available sources. Includes 0.2 MU from real-time market only because the cheaper, capped sources (banking, exchange) can't fully cover this block.
+        </div>
+
+        <div class="approve-row">
+          <button class="btn btn-primary" onclick="approveMix()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+            Approve mix
+          </button>
+          <button class="btn btn-danger-ghost">Reject &amp; request alternatives</button>
+        </div>
+
+        <!-- APPROVAL TIMELINE — expands inline after approval -->
+        <div class="approval-timeline" id="approvalTimeline">
+          <div class="approval-timeline-head">
+            <div class="check-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>
+            </div>
+            <div>
+              <h3>✓ Procurement Mix Approved</h3>
+              <div style="font-size:12px;color:var(--green);margin-top:2px;" id="approvalMeta">—</div>
+            </div>
+          </div>
+          <div class="timeline-body">
+            <div class="timeline-steps">
+              <div class="timeline-step">
+                <div class="ts-dot done">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>
+                </div>
+                <div class="ts-content">
+                  <div class="ts-title">Decision Logged</div>
+                  <div class="ts-desc">Procurement mix recorded in the decision ledger with MD signature.</div>
+                  <div class="ts-time" id="tlTime1">—</div>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="ts-dot done">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>
+                </div>
+                <div class="ts-content">
+                  <div class="ts-title">Sent to Procurement Team</div>
+                  <div class="ts-desc">Notification dispatched to procurement desk for immediate order placement.</div>
+                  <div class="ts-time" id="tlTime2">—</div>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="ts-dot active">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                </div>
+                <div class="ts-content">
+                  <div class="ts-title">Added to Performance Tracking</div>
+                  <div class="ts-desc">This decision will appear in Performance Review after settlement — typically within 48 hours.</div>
+                  <div class="ts-time">Pending settlement</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FIX: Details panel collapsed by default — MD can expand if they want more -->
+    <div class="details-toggle-row" style="margin-top:6px;">
+      <div class="details-divider"></div>
+      <button class="details-toggle-btn" id="detailsToggleBtn" onclick="toggleDetails()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        Show details · Comparison, Custom Builder &amp; Source Table
+      </button>
+      <div class="details-divider"></div>
+    </div>
+
+    <!-- DETAILS PANEL — collapsed by default -->
+    <div class="proc-details" id="procDetails">
+
+      <!-- SCENARIO COMPARISON -->
+      <div class="card">
+        <div class="card-pad" style="padding-bottom:0;">
+          <div class="card-head"><h3>Scenario comparison</h3><span class="hint">Cost Optimized vs Conservative</span></div>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div class="comparison-grid">
+            <div class="comparison-col highlighted">
+              <div class="comp-title">⭐ Cost Optimized</div>
+              <div class="comp-row"><span class="cl">Total cost</span><span class="cv">₹49.3 L</span></div>
+              <div class="comp-row"><span class="cl">Blended price</span><span class="cv">₹4.49/unit</span></div>
+              <div class="comp-row"><span class="cl">Risk</span><span class="cv amber">Medium — RTM exposure</span></div>
+              <div class="comp-row"><span class="cl">Market exposure</span><span class="cv amber">18% real-time</span></div>
+              <div class="comp-row"><span class="cl">Coverage</span><span class="cv green">100%</span></div>
+              <div class="comp-row"><span class="cl">Sources</span><span class="cv">Banking · IEX · RTM</span></div>
+            </div>
+            <div class="comparison-vs">vs</div>
+            <div class="comparison-col">
+              <div class="comp-title">Conservative</div>
+              <div class="comp-row"><span class="cl">Total cost</span><span class="cv">₹51.0 L</span></div>
+              <div class="comp-row"><span class="cl">Blended price</span><span class="cv">₹4.64/unit</span></div>
+              <div class="comp-row"><span class="cl">Risk</span><span class="cv green">Low — price-locked</span></div>
+              <div class="comp-row"><span class="cl">Market exposure</span><span class="cv green">Zero</span></div>
+              <div class="comp-row"><span class="cl">Coverage</span><span class="cv green">100%</span></div>
+              <div class="comp-row"><span class="cl">Sources</span><span class="cv">Banking · Bilateral</span></div>
+            </div>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--ink-faint);">
+            Cost Optimized saves approx. <span class="num" style="color:var(--green);font-weight:600;">₹1.7 L</span> vs Conservative but carries real-time market volatility risk during a high-demand window.
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOM MIX BUILDER -->
+      <div class="card card-pad" id="customMixSection" style="display:none;">
+        <div class="card-head"><h3>Custom Mix Builder</h3><span class="hint">Define your own sourcing quantities and rates</span></div>
+        <table class="data-table custom-mix-table">
+          <thead>
+            <tr><th>Source</th><th class="num">Qty (MU)</th><th class="num">Rate (₹/unit)</th><th class="num">Est. cost (₹L)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="text" value="Banking recall"/></td>
+              <td><input type="number" value="0.4" step="0.1" min="0" class="num" style="text-align:right;"/></td>
+              <td><input type="number" value="3.10" step="0.01" min="0" class="num" style="text-align:right;"/></td>
+              <td class="num" style="color:var(--ink-soft);">12.4</td>
+            </tr>
+            <tr>
+              <td><input type="text" value="Day-ahead exchange (IEX)"/></td>
+              <td><input type="number" value="0.5" step="0.1" min="0" class="num" style="text-align:right;"/></td>
+              <td><input type="number" value="4.65" step="0.01" min="0" class="num" style="text-align:right;"/></td>
+              <td class="num" style="color:var(--ink-soft);">23.3</td>
+            </tr>
+          </tbody>
+        </table>
+        <button class="add-source-btn">+ Add source</button>
+        <div class="custom-mix-summary">
+          <div class="cs-item">Projected cost<span class="cs-val">₹35.7 L</span></div>
+          <div class="cs-item">Coverage<span class="cs-val" style="color:var(--amber);">82%</span></div>
+          <div class="cs-item">Risk rating<span class="cs-val" style="color:var(--green);">Low</span></div>
+        </div>
+      </div>
+
+      <!-- FULL SOURCING TABLE + PENDING PANEL -->
+      <div class="rec-layout">
+        <div class="card">
+          <div class="card-pad" style="padding-bottom:0;">
+            <div class="card-head">
+              <h3>Sourcing mix breakdown</h3>
+              <span class="hint" id="scnHint">Least-cost order across available, capped sources</span>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th></th><th>Source</th>
+                <th class="num">Qty (MU)</th>
+                <th class="num">Price (₹/unit)</th>
+                <th class="num">Est. cost (₹L)</th>
+                <th>Risk</th>
+              </tr>
+            </thead>
+            <tbody id="recRows"></tbody>
+          </table>
+          <div class="totals-row card-pad" style="padding-top:10px;">
+            <div class="t-item">Total qty<b id="totQty">—</b></div>
+            <div class="t-item">Blended price<b id="totPrice">—</b></div>
+            <div class="t-item">Estimated cost<b id="totCost">—</b></div>
+          </div>
+          <div class="card-pad" style="padding-top:6px;">
+            <div class="rationale-box">
+              <b>Why this mix</b>
+              <span id="rationaleText">Loading…</span>
+              <div class="delta-chip" id="deltaChip"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card card-pad">
+            <div class="card-head"><h3>Pending approvals</h3><span class="hint">3 open</span></div>
+            <div class="queue-item">
+              <div class="l"><b>Evening Peak · Tomorrow</b><span>1.1 MU short · this recommendation</span></div>
+              <span class="pill-status" style="color:var(--red);border-color:#E6C3B8;background:var(--red-soft);">In review</span>
+            </div>
+            <div class="queue-item">
+              <div class="l"><b>Off-Peak · Tomorrow</b><span>0.3 MU short · banking only</span></div>
+              <span class="pill-status">Awaiting review</span>
+            </div>
+            <div class="queue-item">
+              <div class="l"><b>Evening Peak · Day+2</b><span>Pending demand forecast confirmation</span></div>
+              <span class="pill-status">Not ready</span>
+            </div>
+          </div>
+          <div class="card card-pad">
+            <div class="card-head"><h3>PPA renewal — Genco A</h3><span class="hint">Linked risk</span></div>
+            <p style="font-size:12.6px;color:var(--ink-soft);margin:0 0 12px;">Thermal PPA covering ~18% of long-term contracted capacity expires in 11 days. Renewal terms need sign-off this week to avoid a gap repeat at this scale.</p>
+            <button class="btn btn-ghost btn-sm">Open contract review</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VIEW 3: PERFORMANCE ===================== -->
+  <section class="view" id="view-performance">
+    <div class="view-head">
+      <h2>Performance review</h2>
+      <p>How recent procurement decisions played out — against plan, against the market, and what to expect next.</p>
+    </div>
+
+    <div class="filter-bar">
+      <select aria-label="Date range"><option>Last 30 days</option><option>This quarter</option><option>Last 6 months</option></select>
+      <select aria-label="Source"><option>All sources</option><option>Banking</option><option>Exchange</option><option>Bilateral</option></select>
+      <select aria-label="Time block"><option>All blocks</option><option>Evening Peak</option><option>Off-Peak</option></select>
+    </div>
+
+    <!-- Backward-looking KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Procured, MTD</div>
+        <div class="value">612 <span style="font-size:13px;color:var(--ink-faint);">MU</span></div>
+        <div class="sub">Across 27 decisions this month</div>
+      </div>
+      <div class="kpi is-amber">
+        <div class="label">Blended cost vs budget</div>
+        <div class="value">+3.3<span style="font-size:13px;color:var(--ink-faint);">%</span></div>
+        <div class="sub amber">₹4.08 actual vs ₹3.95 budget</div>
+      </div>
+      <div class="kpi is-green">
+        <div class="label">Demand forecast accuracy</div>
+        <div class="value">96.4<span style="font-size:13px;color:var(--ink-faint);">%</span></div>
+        <div class="sub green">Avg. daily deviation 3.6%</div>
+      </div>
+      <div class="kpi is-green">
+        <div class="label">Saved vs. RTM-only baseline</div>
+        <div class="value">₹2.34<span style="font-size:13px;color:var(--ink-faint);">Cr</span></div>
+        <div class="sub green">By following recommended mixes, MTD</div>
+      </div>
+    </div>
+
+    <!-- FIX: Forward-looking outlook section — gives MD a forward-looking view, not just backward -->
+    <div style="margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Next 7 days — forward outlook</div>
+      <div class="outlook-grid">
+        <div class="outlook-card oc-red">
+          <div class="oc-label">High-risk evening blocks</div>
+          <div class="oc-value">3</div>
+          <div class="oc-sub red">of 7 days · demand spike forecast</div>
+        </div>
+        <div class="outlook-card oc-amber">
+          <div class="oc-label">Forecast accuracy trend</div>
+          <div class="oc-value">±4.2%</div>
+          <div class="oc-sub amber">Degrading slightly vs last week's ±3.6%</div>
+        </div>
+        <div class="outlook-card oc-green">
+          <div class="oc-label">Banking capacity available</div>
+          <div class="oc-value">2.8 MU</div>
+          <div class="oc-sub green">Sufficient for projected gaps next 7 days</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts row -->
+    <div class="grid-2">
+      <div class="card card-pad">
+        <div class="card-head">
+          <h3>Blended cost vs. budget</h3>
+          <span class="hint">₹/unit · last 6 months</span>
+        </div>
+        <!-- FIX: Y-axis labels added — chart now has proper scale, no misreading -->
+        <div class="chart-wrap">
+          <div class="chart-yaxis">
+            <span>₹5.50</span>
+            <span>₹4.75</span>
+            <span>₹4.00</span>
+            <span>₹3.95 —</span>
+          </div>
+          <div class="chart-svg-area">
+            <svg viewBox="0 0 480 150" style="width:100%;height:150px;">
+              <!-- Budget line -->
+              <line x1="0" y1="110" x2="480" y2="110" stroke="#D9DDE3" stroke-width="1" stroke-dasharray="4 4"/>
+              <!-- Data points: Jan=₹4.62, Feb=₹4.41, Mar=₹4.25, Apr=₹4.08, May=₹4.18, Jun=₹4.08 -->
+              <!-- Y scale: ₹3.50 = y=130, ₹5.50 = y=10, per ₹0.10 = 6px -->
+              <polyline points="20,82 110,100 200,115 290,128 380,122 460,128"
+                fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#8A93A3">
+                <circle cx="20" cy="82" r="3.5" fill="var(--accent)"/>
+                <text x="8" y="145">Jan</text>
+                <circle cx="110" cy="100" r="3.5" fill="var(--accent)"/>
+                <text x="98" y="145">Feb</text>
+                <circle cx="200" cy="115" r="3.5" fill="var(--accent)"/>
+                <text x="188" y="145">Mar</text>
+                <circle cx="290" cy="128" r="3.5" fill="var(--accent)"/>
+                <text x="278" y="145">Apr</text>
+                <circle cx="380" cy="122" r="3.5" fill="var(--accent)"/>
+                <text x="368" y="145">May</text>
+                <circle cx="460" cy="128" r="3.5" fill="var(--red)"/>
+                <text x="448" y="145">Jun*</text>
+                <!-- Value labels -->
+                <text x="8" y="76" fill="var(--ink-soft)" font-size="9">₹4.62</text>
+                <text x="98" y="94" fill="var(--ink-soft)" font-size="9">₹4.41</text>
+                <text x="188" y="109" fill="var(--ink-soft)" font-size="9">₹4.25</text>
+                <text x="278" y="122" fill="var(--ink-soft)" font-size="9">₹4.08</text>
+                <text x="368" y="116" fill="var(--ink-soft)" font-size="9">₹4.18</text>
+                <text x="440" y="122" fill="var(--red)" font-size="9">₹4.08</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--ink-faint);margin-top:4px;">*Jun is month-to-date · Budget line at ₹3.95/unit — costs have been declining steadily since Jan</div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="card-head">
+          <h3>Price paid vs. benchmark, by source</h3>
+          <span class="hint">MTD avg ₹/unit</span>
+        </div>
+        <div class="src-perf">
+          <div class="src-perf-row">
+            <div class="top"><span class="name">Day-ahead exchange (IEX)</span><span class="vals">₹4.71 vs ₹4.68</span></div>
+            <div class="src-perf-track"><div class="src-perf-fill" style="width:96%;background:var(--accent);"></div></div>
+          </div>
+          <div class="src-perf-row">
+            <div class="top"><span class="name">Real-time market</span><span class="vals">₹6.22 vs ₹5.95</span></div>
+            <div class="src-perf-track"><div class="src-perf-fill" style="width:100%;background:var(--red);"></div></div>
+            <div class="src-perf-flag">⚠ Purchases trending late in the block — costing ~₹0.27/unit extra.</div>
+          </div>
+          <div class="src-perf-row">
+            <div class="top"><span class="name">Bilateral</span><span class="vals">₹4.38 vs n/a</span></div>
+            <div class="src-perf-track"><div class="src-perf-fill" style="width:70%;background:var(--violet);"></div></div>
+          </div>
+          <div class="src-perf-row">
+            <div class="top"><span class="name">Banking</span><span class="vals">₹3.20 vs n/a (contractual)</span></div>
+            <div class="src-perf-track"><div class="src-perf-fill" style="width:51%;background:var(--seg-bank);"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decision log with View Details CTAs -->
+    <div class="card" style="margin-top:16px;">
+      <div class="card-pad" style="padding-bottom:0;">
+        <div class="card-head"><h3>Recent decision log</h3><span class="hint">Last 5 evening/off-peak calls</span></div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Date</th><th>Block</th><th>Recommended mix</th><th>MD action</th><th class="num">Outcome</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">24 Jun</td><td>Evening Peak</td><td>Banking + IEX + RTM</td><td>Approved as-is</td>
+            <td class="num" style="color:var(--green);">₹4.38/u <span style="color:var(--ink-faint);">(±2%)</span></td>
+            <td><button class="view-details-btn">View Details →</button></td>
+          </tr>
+          <tr class="lesson-row">
+            <td class="num">22 Jun</td><td>Morning</td><td>Banking + Bilateral</td><td>Modified — added IEX</td>
+            <td class="num" style="color:var(--amber);">₹4.61/u (+6%)<span class="lesson-note">Lesson: bilateral fell through — confirm counterparty before relying on it</span></td>
+            <td><button class="view-details-btn">View Details →</button></td>
+          </tr>
+          <tr class="lesson-row">
+            <td class="num">19 Jun</td><td>Evening Peak</td><td>IEX + RTM</td><td>Approved as-is</td>
+            <td class="num" style="color:var(--amber);">₹5.05/u (+9%)<span class="lesson-note">Lesson: neighbouring-state outage spiked RTM — lock in earlier next time</span></td>
+            <td><button class="view-details-btn">View Details →</button></td>
+          </tr>
+          <tr>
+            <td class="num">17 Jun</td><td>Off-Peak</td><td>Banking only</td><td>Approved as-is</td>
+            <td class="num" style="color:var(--green);">₹3.15/u <span style="color:var(--ink-faint);">(on plan)</span></td>
+            <td><button class="view-details-btn">View Details →</button></td>
+          </tr>
+          <tr>
+            <td class="num">14 Jun</td><td>Evening Peak</td><td>Banking + IEX</td><td>Approved as-is</td>
+            <td class="num" style="color:var(--green);">₹4.22/u <span style="color:var(--ink-faint);">(on plan)</span></td>
+            <td><button class="view-details-btn">View Details →</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PERFORMANCE LEARNINGS -->
+    <div style="margin-top:24px;">
+      <h3 style="font-size:16px;font-family:var(--display);margin-bottom:4px;">Key Learnings</h3>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 14px;">Patterns extracted from the last 30 days of decisions and outcomes.</p>
+      <div class="learnings-grid">
+        <div class="learning-card lc-green">
+          <div class="lc-icon">✓</div>
+          <div class="lc-title">What Worked</div>
+          <ul class="lc-list">
+            <li>Cost-optimized mix on stable-forecast days saved ₹2.3 Cr vs RTM-only baseline</li>
+            <li>Banking recall fully utilised in 22 of 27 decisions — consistently lowest cost</li>
+            <li>IEX day-ahead locking before 15:00 avoided 3 late-session price spikes</li>
+            <li>Conservative mix on flagged high-risk evenings would have saved ₹0.6 L on 19 Jun</li>
+          </ul>
+        </div>
+        <div class="learning-card lc-red">
+          <div class="lc-icon">✗</div>
+          <div class="lc-title">What Failed</div>
+          <ul class="lc-list">
+            <li>RTM purchases after 19:00 cost ₹0.27/unit extra — 4 occurrences in June</li>
+            <li>Bilateral counterparty (22 Jun) failed to deliver — no contingency lined up</li>
+            <li>Neighbouring-state outage on 19 Jun not factored into RTM risk (+9% overrun)</li>
+            <li>Forecast inaccuracy on 2 days led to 0.2 MU over-procurement surplus</li>
+          </ul>
+        </div>
+        <div class="learning-card lc-accent">
+          <div class="lc-icon">→</div>
+          <div class="lc-title">Recommendation for Next Time</div>
+          <ul class="lc-list">
+            <li>Always confirm bilateral counterparty 4 hours before block start</li>
+            <li>Set RTM purchase cut-off at 18:45 to avoid late-session price spikes</li>
+            <li>Add neighbouring-state grid events as an automatic risk flag</li>
+            <li>Pre-schedule 0.1 MU banking buffer on high-demand-forecast days</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VIEW 4: DESIGN SYSTEM (hidden — only via profile link) ===================== -->
+  <section class="view" id="view-design-system">
+    <div class="view-head">
+      <h2>Design System</h2>
+      <p>UI tokens, component specifications, and usage guidelines for the VOLTBOARD MD Console. For developers and designers only — not part of the MD workflow.</p>
+    </div>
+
+    <div class="ds-section">
+      <div class="ds-section-title"><span class="ds-num">1</span>Design Principles</div>
+      <div class="ds-principles">
+        <div class="ds-principle"><div class="p-icon">⚡</div><div class="p-title">Decision First</div><div class="p-desc">Every screen surfaces the one action the MD needs to take right now. Information hierarchy flows from urgency, not category.</div></div>
+        <div class="ds-principle"><div class="p-icon">🔒</div><div class="p-title">Confidence Through Clarity</div><div class="p-desc">Numbers are never orphaned — every metric carries context (vs budget, vs benchmark, vs scenario). Ambiguity is a risk.</div></div>
+        <div class="ds-principle"><div class="p-icon">📐</div><div class="p-title">Structured Neutrality</div><div class="p-desc">The interface presents evidence, not pressure. Colour encodes meaning, not mood. Red = action needed, not alarm.</div></div>
+      </div>
+    </div>
+
+    <div class="ds-section">
+      <div class="ds-section-title"><span class="ds-num">2</span>Color Tokens</div>
+      <div style="margin-bottom:10px;font-size:12px;color:var(--ink-soft);">Surface &amp; text</div>
+      <div class="color-grid" style="margin-bottom:18px;">
+        <div class="color-swatch"><div class="swatch-box" style="background:#F4F5F7;"></div><div class="swatch-info"><div class="sw-name">--bg</div><div class="sw-hex">#F4F5F7</div></div></div>
+        <div class="color-swatch"><div class="swatch-box" style="background:#FFFFFF;border-bottom:1px solid #E3E6EA;"></div><div class="swatch-info"><div class="sw-name">--surface</div><div class="sw-hex">#FFFFFF</div></div></div>
+        <div class="color-swatch"><div class="swatch-box" style="background:#161A23;"></div><div class="swatch-info"><div class="sw-name">--ink</div><div class="sw-hex">#161A23</div></div></div>
+        <div class="color-swatch"><div class="swatch-box" style="background:#5B6473;"></div><div class="swatch-info"><div class="sw-name">--ink-soft</div><div class="sw-hex">#5B6473</div></div></div>
+        <div class="color-swatch"><div class="swatch-box" style="background:#8A93A3;"></div><div class="swatch-info"><div class="sw-name">--ink-faint</div><div class="sw-hex">#8A93A3</div></div></div>
+      </div>
+      <div style="margin-bottom:10px;font-size:12px;color:var(--ink-soft);">Brand &amp; accent</div>
+      <div class="color-grid" style="margin-bottom:18px;">
+        <div class="color-swatch"><div class="swatch-box" style="background:#11283F;"></div><div class="swatch-info"><div class="sw-name">--rail</div><div class="sw-hex">#11283F</div></div></div>
+        <div class="color-swatch"><div class="swatch-box" style="background:#0E8C84;"></div><div class="swatch-info"><div class="sw-name">--accent</div><div class="sw-hex">#0E8C84</div></div></div>
+        <div class="color-swatch"><div class="swatch-box" style="background:#E3F4F2;"></div><div class="swatch-info"><div class="sw-name">--accent-soft</div><div class="sw-hex">#E3F4F2</div></div></div>
+      </div>
+      <div style="margin-bottom:10px;font-size:12px;color:var(--ink-soft);">Semantic status</div>
+      <div class="color-grid">
+        <div class="color-swatch"><div class="swatch-box" style="background:#B23A23;"></div><div class="swatch-info"><div class="sw-name">--red</div><div class="sw-hex">#B23A23</div></div></div>
+        <div class="color-swatch"><div class="swatch-box" style="background:#A8701F;"></div><div class="swatch-info"><div class="sw-name">--amber</div><div class="sw-hex">#A8701F</div></div></div>
+        <div class="color-swatch"><div class="swatch-box" style="background:#256B45;"></div><div class="swatch-info"><div class="sw-name">--green</div><div class="sw-hex">#256B45</div></div></div>
+        <div class="color-swatch"><div class="swatch-box" style="background:#6E5896;"></div><div class="swatch-info"><div class="sw-name">--violet</div><div class="sw-hex">#6E5896</div></div></div>
+      </div>
+    </div>
+
+    <div class="ds-section">
+      <div class="ds-section-title"><span class="ds-num">3</span>Typography</div>
+      <div class="card card-pad">
+        <div class="ds-type-row"><div><h2 style="font-size:20px;margin:0;">Page Title — Space Grotesk 700</h2></div><div class="dt-meta">20px · --display · 700</div></div>
+        <div class="ds-type-row"><div><h3 style="font-size:14px;margin:0;font-weight:600;">Card Heading — Space Grotesk 600</h3></div><div class="dt-meta">14px · --display · 600</div></div>
+        <div class="ds-type-row"><div><span style="font-size:14px;">Body text — Inter Regular. All descriptive copy, table cells, notes.</span></div><div class="dt-meta">14px · --sans · 400</div></div>
+        <div class="ds-type-row"><div><span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);">LABEL / EYEBROW — Inter 600 uppercase</span></div><div class="dt-meta">11px · UC · 600</div></div>
+        <div class="ds-type-row"><div><span style="font-family:var(--mono);font-size:25px;font-weight:600;">₹4.12</span> <span style="font-family:var(--mono);font-size:13px;color:var(--ink-soft);">Mono numeric — IBM Plex Mono</span></div><div class="dt-meta">--mono · tabular-nums</div></div>
+      </div>
+    </div>
+
+    <div class="ds-section">
+      <div class="ds-section-title"><span class="ds-num">4</span>Spacing System</div>
+      <div class="card card-pad">
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:14px;">Base unit: 4px. All spacing is a multiple of 4.</div>
+        <div class="spacing-grid">
+          <div class="sp-item"><div class="sp-block" style="height:4px;"></div><div class="sp-label">4</div></div>
+          <div class="sp-item"><div class="sp-block" style="height:8px;"></div><div class="sp-label">8</div></div>
+          <div class="sp-item"><div class="sp-block" style="height:12px;"></div><div class="sp-label">12</div></div>
+          <div class="sp-item"><div class="sp-block" style="height:16px;"></div><div class="sp-label">16</div></div>
+          <div class="sp-item"><div class="sp-block" style="height:20px;"></div><div class="sp-label">20</div></div>
+          <div class="sp-item"><div class="sp-block" style="height:24px;"></div><div class="sp-label">24</div></div>
+          <div class="sp-item"><div class="sp-block" style="height:28px;"></div><div class="sp-label">28</div></div>
+          <div class="sp-item"><div class="sp-block" style="height:32px;"></div><div class="sp-label">32</div></div>
+          <div class="sp-item"><div class="sp-block" style="height:40px;"></div><div class="sp-label">40</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-section">
+      <div class="ds-section-title"><span class="ds-num">5</span>Border Radius</div>
+      <div class="card card-pad">
+        <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;"><div style="width:60px;height:60px;background:var(--accent-soft);border:2px solid #CDEAE6;border-radius:6px;"></div><div style="font-size:11px;font-family:var(--mono);color:var(--ink-soft);text-align:center;">--radius-sm<br>6px</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;"><div style="width:60px;height:60px;background:var(--accent-soft);border:2px solid #CDEAE6;border-radius:10px;"></div><div style="font-size:11px;font-family:var(--mono);color:var(--ink-soft);text-align:center;">--radius<br>10px</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;"><div style="width:60px;height:60px;background:var(--accent-soft);border:2px solid #CDEAE6;border-radius:999px;"></div><div style="font-size:11px;font-family:var(--mono);color:var(--ink-soft);text-align:center;">pill<br>999px</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-section">
+      <div class="ds-section-title"><span class="ds-num">6</span>Buttons</div>
+      <div class="card card-pad">
+        <div class="ds-comp-row"><div class="ds-comp-label">Primary</div><button class="btn btn-primary">Approve mix</button><span style="font-size:12px;color:var(--ink-faint);margin-left:10px;">Rail bg · white text · primary CTA</span></div>
+        <div class="ds-comp-row"><div class="ds-comp-label">Ghost</div><button class="btn btn-ghost">Modify</button><span style="font-size:12px;color:var(--ink-faint);margin-left:10px;">Transparent · border · secondary</span></div>
+        <div class="ds-comp-row"><div class="ds-comp-label">Danger Ghost</div><button class="btn btn-danger-ghost">Reject</button><span style="font-size:12px;color:var(--ink-faint);margin-left:10px;">Red text · destructive action</span></div>
+        <div class="ds-comp-row"><div class="ds-comp-label">Accent</div><button class="btn btn-accent">Open report</button><span style="font-size:12px;color:var(--ink-faint);margin-left:10px;">Teal · positive confirm</span></div>
+        <div class="ds-comp-row"><div class="ds-comp-label">Small</div><button class="btn btn-ghost btn-sm">View details</button><span style="font-size:12px;color:var(--ink-faint);margin-left:10px;">Compact · 6/12 padding · 12px</span></div>
+      </div>
+    </div>
+
+    <div class="ds-section">
+      <div class="ds-section-title"><span class="ds-num">7</span>KPI Components</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Default</div><div class="value">1,142 <span style="font-size:13px;color:var(--ink-faint);">MW</span></div><div class="sub">Accent border · neutral</div></div>
+        <div class="kpi is-red"><div class="label">Red</div><div class="value">−1.1 <span style="font-size:13px;color:var(--ink-faint);">MU</span></div><div class="sub red">Action required · is-red</div></div>
+        <div class="kpi is-amber"><div class="label">Amber</div><div class="value">+3.3<span style="font-size:13px;color:var(--ink-faint);">%</span></div><div class="sub amber">Monitor · is-amber</div></div>
+        <div class="kpi is-green"><div class="label">Green</div><div class="value">96.4<span style="font-size:13px;color:var(--ink-faint);">%</span></div><div class="sub green">On track · is-green</div></div>
+      </div>
+    </div>
+
+    <div class="ds-section">
+      <div class="ds-section-title"><span class="ds-num">8</span>Status Badges &amp; Chips</div>
+      <div class="card card-pad">
+        <div class="ds-comp-row"><div class="ds-comp-label">Badges</div><span class="badge red"><span class="dot"></span>Short 1.1 MU</span><span class="badge amber" style="margin-left:8px;"><span class="dot"></span>At risk</span><span class="badge green" style="margin-left:8px;"><span class="dot"></span>On plan</span></div>
+        <div class="ds-comp-row"><div class="ds-comp-label">Risk chips</div><span class="risk-chip low">Low risk</span><span class="risk-chip med" style="margin-left:8px;">Price risk</span><span class="risk-chip high" style="margin-left:8px;">High risk</span></div>
+        <div class="ds-comp-row"><div class="ds-comp-label">Pill status</div><span class="pill-status" style="color:var(--red);border-color:#E6C3B8;background:var(--red-soft);">In review</span><span class="pill-status" style="margin-left:8px;">Awaiting</span><span class="pill-status" style="margin-left:8px;color:var(--green);background:var(--green-soft);border-color:#C7E3D4;">Approved</span></div>
+      </div>
+    </div>
+
+    <div class="ds-section">
+      <div class="ds-section-title"><span class="ds-num">9</span>Responsive Strategy</div>
+      <div class="resp-grid">
+        <div class="resp-card"><div class="rc-device">🖥</div><div class="rc-name">Desktop</div><div class="rc-role">Primary operating mode</div><ul class="rc-items"><li>Full sidebar always visible</li><li>4-column KPI grid</li><li>Side-by-side 2-column layout</li><li>All features enabled</li></ul></div>
+        <div class="resp-card"><div class="rc-device">📱</div><div class="rc-name">Tablet</div><div class="rc-role">Review &amp; monitoring</div><ul class="rc-items"><li>Sidebar visible (&gt;720px)</li><li>2-column KPI grid</li><li>Single-column main layout</li><li>Cards stack vertically</li></ul></div>
+        <div class="resp-card"><div class="rc-device">📲</div><div class="rc-name">Mobile</div><div class="rc-role">Alerts &amp; approvals only</div><ul class="rc-items"><li>Sidebar hidden</li><li>Single-column everything</li><li>Top priority: approve/reject CTAs</li><li>Drawer spans full width</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<!-- ===================== RECOMMENDATION DRAWER ===================== -->
+<button class="drawer-trigger" id="drawerTrigger" onclick="openDrawer()">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+  Decision Summary
+</button>
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <h3>Decision Summary</h3>
+      <p>Current selection &amp; key figures before approval</p>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-option active" onclick="drawerSelect(this,'cost')">
+      <div class="do-title">⭐ Cost Optimized</div>
+      <div class="do-row"><span class="dl">Estimated cost</span><span class="dv">₹49.3 L</span></div>
+      <div class="do-row"><span class="dl">Risk level</span><span class="dv" style="color:var(--amber);">Medium</span></div>
+      <div class="do-row"><span class="dl">Coverage</span><span class="dv" style="color:var(--green);">100%</span></div>
+      <div class="do-row"><span class="dl">Sources</span><span class="dv">Banking · IEX · RTM</span></div>
+    </div>
+    <div class="drawer-option" onclick="drawerSelect(this,'risk')">
+      <div class="do-title">Conservative</div>
+      <div class="do-row"><span class="dl">Estimated cost</span><span class="dv">₹51.0 L</span></div>
+      <div class="do-row"><span class="dl">Risk level</span><span class="dv" style="color:var(--green);">Low</span></div>
+      <div class="do-row"><span class="dl">Coverage</span><span class="dv" style="color:var(--green);">100%</span></div>
+      <div class="do-row"><span class="dl">Sources</span><span class="dv">Banking · Bilateral</span></div>
+    </div>
+    <div class="drawer-option" onclick="drawerSelect(this,'custom')">
+      <div class="do-title">Custom Mix</div>
+      <div class="do-row"><span class="dl">Estimated cost</span><span class="dv">User-defined</span></div>
+      <div class="do-row"><span class="dl">Risk level</span><span class="dv">User-defined</span></div>
+      <div class="do-row"><span class="dl">Coverage</span><span class="dv">User-defined</span></div>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn btn-primary" onclick="drawerApprove()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+      Approve Selected Mix
+    </button>
+  </div>
+</div>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+/* ---- Navigation ---- */
+var titles = {
+  pulse: 'Daily Pulse',
+  procurement: 'Procurement Planning & Approval',
+  performance: 'Performance Review',
+  'design-system': 'Design System'
+};
+
+function goTo(view) {
+  document.querySelectorAll('.nav-item').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.view === view);
+  });
+  document.querySelectorAll('.view').forEach(function(v) {
+    v.classList.toggle('active', v.id === 'view-' + view);
+  });
+  document.getElementById('topbarTitle').textContent = titles[view] || view;
+  document.querySelector('.main').scrollTo({ top: 0, behavior: 'smooth' });
+  // Show drawer trigger + deadline pill only on procurement
+  document.getElementById('drawerTrigger').classList.toggle('visible', view === 'procurement');
+  document.getElementById('deadlinePill').classList.toggle('visible', view === 'procurement' || view === 'pulse');
+}
+
+document.querySelectorAll('.nav-item').forEach(function(btn) {
+  btn.addEventListener('click', function() { goTo(btn.dataset.view); });
+});
+
+/* ---- Live clock ---- */
+var lastRefresh = Date.now();
+function tick() {
+  var d = new Date();
+  document.getElementById('clockText').textContent =
+    d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  var secs = Math.floor((Date.now() - lastRefresh) / 1000);
+  document.getElementById('agoText').textContent = secs < 5 ? 'just now' : secs + 's ago';
+}
+setInterval(tick, 1000); tick();
+setInterval(function() { lastRefresh = Date.now(); }, 30000);
+
+/* ---- FIX: Live countdown to IEX window deadline (15:00 today) ---- */
+function updateDeadline() {
+  var now = new Date();
+  // Simulate deadline as 15:00 today (IEX day-ahead window closing)
+  var deadline = new Date(now);
+  deadline.setHours(15, 0, 0, 0);
+  // If already past 15:00, show next day's deadline
+  if (now >= deadline) deadline.setDate(deadline.getDate() + 1);
+
+  var diff = Math.max(0, deadline - now);
+  var h = Math.floor(diff / 3600000);
+  var m = Math.floor((diff % 3600000) / 60000);
+  var s = Math.floor((diff % 60000) / 1000);
+
+  var timeStr = deadline.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  var countStr = h + 'h ' + String(m).padStart(2,'0') + 'm ' + String(s).padStart(2,'0') + 's';
+
+  // Topbar pill
+  var dlTime = document.getElementById('deadlineTime');
+  var dlCount = document.getElementById('deadlineCountdown');
+  if (dlTime) dlTime.textContent = timeStr;
+  if (dlCount) dlCount.textContent = countStr;
+
+  // Procurement screen urgency countdown
+  var procC = document.getElementById('procCountdown');
+  if (procC) procC.textContent = countStr;
+
+  // Daily Pulse inline countdown
+  var pulseC = document.getElementById('pulseCountdown');
+  if (pulseC) pulseC.textContent = countStr;
+
+  // Turn red if under 30 mins
+  var pill = document.getElementById('deadlinePill');
+  if (pill) {
+    if (diff < 1800000) {
+      pill.style.background = '#FEF2F2';
+      pill.style.borderColor = '#FCA5A5';
+      pill.style.color = '#B23A23';
+    } else {
+      pill.style.background = '#FFF4E5';
+      pill.style.borderColor = '#F0C874';
+      pill.style.color = '#7A4F0A';
+    }
+  }
+}
+setInterval(updateDeadline, 1000);
+updateDeadline();
+
+/* ---- Scenarios data ---- */
+var scenarios = {
+  cost: {
+    hint: 'Least-cost merit order across available, capped sources',
+    qaHint: 'Cost Optimized · 3 sources',
+    rows: [
+      { name: 'Banking recall', note: 'Plant Koyna Hydro · contractual cap 0.4 MU', qty: 0.4, price: 3.10, risk: 'low' },
+      { name: 'Day-ahead exchange (IEX)', note: 'Tomorrow evening block', qty: 0.5, price: 4.65, risk: 'med' },
+      { name: 'Real-time market', note: 'Last-resort, fills remaining gap', qty: 0.2, price: 6.40, risk: 'high' }
+    ],
+    rationale: 'Follows least-cost merit order across available sources. Includes 0.2 MU from real-time market only because the cheaper, capped sources can\'t fully cover this block.',
+    delta: '+3.4% cheaper vs Conservative, but carries RTM price-volatility exposure',
+    qaSummary: { qty: '1.1 MU', price: '₹4.49/unit', cost: '₹49.3 L', risk: 'Medium', riskColor: 'var(--amber)' },
+    qaRationale: 'Follows least-cost merit order across available sources. Includes 0.2 MU from real-time market only because cheaper, capped sources can\'t fully cover this block.'
+  },
+  risk: {
+    hint: 'Removes market-price exposure for this block',
+    qaHint: 'Conservative · 2 sources · price-locked',
+    rows: [
+      { name: 'Banking recall', note: 'Plant Koyna Hydro · contractual cap 0.4 MU', qty: 0.4, price: 3.10, risk: 'low' },
+      { name: 'Confirmed bilateral block', note: 'Genco Y · firm, price locked', qty: 0.7, price: 5.40, risk: 'low' }
+    ],
+    rationale: 'Replaces real-time market exposure with one confirmed, price-locked bilateral block. Costs ~3.4% more for this block, but removes exposure to an evening price spike entirely.',
+    delta: '+3.4% (≈ ₹1.7L) more vs Cost Optimized, zero RTM exposure',
+    qaSummary: { qty: '1.1 MU', price: '₹4.64/unit', cost: '₹51.0 L', risk: 'Low', riskColor: 'var(--green)' },
+    qaRationale: 'Replaces real-time market exposure with a confirmed, price-locked bilateral block. Costs ₹1.7 L more but removes all volatility exposure.'
+  },
+  custom: {
+    hint: 'User-defined sourcing mix — see Custom Mix Builder below',
+    qaHint: 'Custom Mix · define below',
+    rows: [
+      { name: 'Banking recall', note: 'Plant Koyna Hydro · contractual cap 0.4 MU', qty: 0.4, price: 3.10, risk: 'low' },
+      { name: 'Day-ahead exchange (IEX)', note: 'Tomorrow evening block', qty: 0.5, price: 4.65, risk: 'med' }
+    ],
+    rationale: 'Custom mix as defined in the Custom Mix Builder. Note: current selection covers only 82% of the gap — consider adding a supplementary source to reach full coverage.',
+    delta: 'Define your mix to calculate savings vs alternatives',
+    qaSummary: { qty: '0.9 MU', price: '—', cost: '₹35.7 L', risk: 'Low (incomplete)', riskColor: 'var(--amber)' },
+    qaRationale: 'Custom mix — currently covers 82% of the gap. Expand "Show Details" below to use the Custom Mix Builder and reach full coverage.'
+  }
+};
+
+var currentScn = 'cost';
+
+function riskChip(level) {
+  var labels = { low: 'Low risk', med: 'Price risk', high: 'High risk' };
+  return '<span class="risk-chip ' + level + '">' + labels[level] + '</span>';
+}
+
+function renderScenario(key) {
+  currentScn = key;
+  var s = scenarios[key];
+
+  // Update sourcing table (in details panel)
+  document.getElementById('scnHint').textContent = s.hint;
+  var rows = s.rows.map(function(r) {
+    return '<tr data-qty="' + r.qty + '" data-price="' + r.price + '">' +
+      '<td><input type="checkbox" class="recCheck" checked onchange="recompute()"></td>' +
+      '<td><span class="src-name">' + r.name + '</span><span class="src-note">' + r.note + '</span></td>' +
+      '<td class="num">' + r.qty.toFixed(1) + '</td>' +
+      '<td class="num">' + r.price.toFixed(2) + '</td>' +
+      '<td class="num">' + (r.qty * r.price * 10).toFixed(1) + '</td>' +
+      '<td>' + riskChip(r.risk) + '</td>' +
+      '</tr>';
+  }).join('');
+  document.getElementById('recRows').innerHTML = rows;
+  document.getElementById('rationaleText').textContent = s.rationale;
+  document.getElementById('deltaChip').textContent = s.delta;
+
+  // Update quick-approve summary
+  var qs = s.qaSummary;
+  document.getElementById('qaTotQty').textContent = qs.qty;
+  document.getElementById('qaTotPrice').textContent = qs.price;
+  document.getElementById('qaTotCost').textContent = qs.cost;
+  document.getElementById('qaRisk').textContent = qs.risk;
+  document.getElementById('qaRisk').style.color = qs.riskColor;
+  document.getElementById('qaHint').textContent = s.qaHint;
+  document.getElementById('qaRationale').querySelector('span') &&
+    (document.getElementById('qaRationale').innerHTML =
+      '<strong>Why this mix</strong>' + s.qaRationale);
+
+  // Show/hide custom mix builder
+  document.getElementById('customMixSection').style.display = key === 'custom' ? 'block' : 'none';
+
+  // Hide approval timeline on scenario change
+  document.getElementById('approvalTimeline').classList.remove('show');
+
+  recompute();
+}
+
+function recompute() {
+  var checks = document.querySelectorAll('.recCheck');
+  var totQty = 0, totCost = 0;
+  checks.forEach(function(c) {
+    if (c.checked) {
+      var tr = c.closest('tr');
+      var q = parseFloat(tr.dataset.qty), p = parseFloat(tr.dataset.price);
+      totQty += q; totCost += q * p * 10;
+    }
+  });
+  document.getElementById('totQty').textContent = totQty.toFixed(1) + ' MU';
+  document.getElementById('totCost').textContent = '₹' + totCost.toFixed(1) + 'L';
+  document.getElementById('totPrice').textContent = totQty > 0 ? '₹' + (totCost / (totQty * 10)).toFixed(2) + '/u' : '—';
+
+  var gapMU = 1.1;
+  var pct = Math.min(100, (totQty / gapMU) * 100);
+  var fill = document.getElementById('covFill');
+  fill.style.width = pct + '%';
+  fill.style.background = pct >= 100 ? 'var(--green)' : (pct >= 80 ? 'var(--amber)' : 'var(--red)');
+  document.getElementById('covLabel').textContent =
+    totQty.toFixed(1) + ' / ' + gapMU.toFixed(1) + ' MU (' + Math.round(pct) + '%)';
+}
+
+/* ---- Strategy card selection ---- */
+function selectStrategy(key) {
+  document.querySelectorAll('.s-card').forEach(function(c) {
+    var sel = c.dataset.card === key;
+    c.classList.toggle('selected', sel);
+    var btn = c.querySelector('.s-card-select');
+    if (sel) btn.textContent = 'Selected';
+    else btn.textContent = c.dataset.card === 'custom' ? 'Select & build' : 'Select';
+  });
+  renderScenario(key);
+}
+
+/* ---- Details panel toggle ---- */
+function toggleDetails() {
+  var panel = document.getElementById('procDetails');
+  var btn = document.getElementById('detailsToggleBtn');
+  var open = panel.classList.toggle('open');
+  btn.classList.toggle('open', open);
+  btn.querySelector('span') && (btn.querySelector('span').textContent =
+    open ? 'Hide details' : 'Show details · Comparison, Custom Builder & Source Table');
+  // Update button text manually since span approach is fragile:
+  btn.childNodes.forEach(function(n) {
+    if (n.nodeType === 3) n.nodeValue = open
+      ? ' Hide details'
+      : ' Show details · Comparison, Custom Builder & Source Table';
+  });
+}
+
+/* ---- Approval ---- */
+function approveMix() {
+  var s = scenarios[currentScn];
+  var label = { cost: 'Cost Optimized', risk: 'Conservative', custom: 'Custom Mix' }[currentScn];
+  var now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('approvalMeta').textContent =
+    'Approved by Anjali Mehra · ' + now + ' · ' + label + ' · ' + s.qaSummary.qty + ' @ ' + s.qaSummary.price;
+  document.getElementById('tlTime1').textContent = now;
+  document.getElementById('tlTime2').textContent = now + ' (auto-dispatched)';
+  var tl = document.getElementById('approvalTimeline');
+  tl.classList.add('show');
+  setTimeout(function() { tl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 120);
+}
+
+/* ---- Drawer ---- */
+function openDrawer() {
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('open');
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+}
+function drawerSelect(el, key) {
+  document.querySelectorAll('.drawer-option').forEach(function(o) { o.classList.remove('active'); });
+  el.classList.add('active');
+  selectStrategy(key);
+}
+function drawerApprove() { closeDrawer(); approveMix(); }
+
+/* ---- Init ---- */
+renderScenario('cost');
+// Show deadline pill on load (pulse is default)
+document.getElementById('deadlinePill').classList.add('visible');
+</script>
+</body>
+</html>
